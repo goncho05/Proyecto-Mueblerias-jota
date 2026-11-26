@@ -6,14 +6,18 @@ import {
   actualizarProducto,
   eliminarProducto,
 } from '../controllers/producto.controller.js'
+import { authMiddleware } from '../middlewares/auth.middleware.js'
+import { adminGuard } from '../middlewares/admin.middleware.js'
 
 const router = Router()
 
-// Rutas del CRUD de productos conectadas a la base de datos
+// Rutas públicas de consulta
 router.get('/', obtenerProductos)
 router.get('/:id', obtenerProductoPorId)
-router.post('/', crearProducto)
-router.put('/:id', actualizarProducto)
-router.delete('/:id', eliminarProducto)
+
+// Rutas administrativas protegidas
+router.post('/', authMiddleware, adminGuard, crearProducto)
+router.put('/:id', authMiddleware, adminGuard, actualizarProducto)
+router.delete('/:id', authMiddleware, adminGuard, eliminarProducto)
 
 export default router

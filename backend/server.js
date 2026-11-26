@@ -7,6 +7,7 @@ import connectDB from "./config/db.js";
 
 import registrarSolicitud from "./middlewares/logger.js";
 import { rutaNoEncontrada, manejadorErrores } from "./middlewares/errorHandler.js";
+import authRouter from "./routes/auth.routes.js";
 import productosRouter from "./routes/productos.routes.js";
 
 // Cargar variables de entorno
@@ -26,6 +27,7 @@ aplicacion.use(
   "/assets/productos",
   express.static(path.join(process.cwd(), "../sprint1-2/Kit de imágenes"))
 );
+aplicacion.use("/api/auth", authRouter);
 aplicacion.use("/api/productos", productosRouter);
 
 aplicacion.use(rutaNoEncontrada);

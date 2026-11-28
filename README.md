@@ -70,4 +70,4 @@ MONGO_URI=mongodb://127.0.0.1:27017/muebleria_jota
    ```
 ## Entregables:
 - Frontend desplegado: https://proyecto-mueblerias-jota.vercel.app
-- Backend desplegado: https://proyecto-mueblerias-jota.onrender.com
+- Backend desplegado: https://proyecto-mueblerias-jota-oeax.onrender.com

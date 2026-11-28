@@ -14,7 +14,7 @@ import productosRouter from "./routes/productos.routes.js";
 dotenv.config();
 
 // Conectar a MongoDB
-connectDB();
+await connectDB();
 
 const aplicacion = express();
 const puerto = process.env.PORT || 5000;

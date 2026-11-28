@@ -16,14 +16,20 @@ function manejadorErrores(error, req, res, next) {
 
   let mensaje = error.message;
 
-  if (error.name === "CastError") {
+  if (error instanceof SyntaxError && error.status === 400 && "body" in error) {
+    estado = 400;
+    mensaje = "JSON inválido en el cuerpo de la solicitud";
+  } else if (error.name === "CastError") {
     estado = 404;
-    mensaje = "Producto no encontrado (ID inválido)";
+    mensaje = "Recurso no encontrado (ID inválido)";
   } else if (error.name === "ValidationError") {
     estado = 400;
     mensaje = Object.values(error.errors || {})
       .map((val) => val.message)
       .join(", ");
+  } else if (error.code === 11000) {
+    estado = 409;
+    mensaje = "Ya existe un registro con esos datos";
   }
 
   console.error(`${req.method} ${req.path} - ${estado}: ${mensaje}`);

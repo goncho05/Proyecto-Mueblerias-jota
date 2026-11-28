@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { CartContext } from "../context/CartContext";
 import {
   obtenerProducto,
   obtenerUrlImagen,
   eliminarProducto,
 } from "../services/productos";
 
-function ProductDetail({ productId, onClose, onAddToCart }) {
+function ProductDetail({ productId, onClose }) {
+  const { addToCart } = useContext(CartContext);
   const [product, setProduct] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -130,7 +132,7 @@ function ProductDetail({ productId, onClose, onAddToCart }) {
             <button
               type="button"
               disabled={product.stock === 0}
-              onClick={() => onAddToCart?.(product)}
+              onClick={() => addToCart(product)}
               className="mt-6 rounded-lg bg-[#A0522D] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#D4A437] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {product.stock > 0 ? "Agregar al carrito" : "Sin stock"}

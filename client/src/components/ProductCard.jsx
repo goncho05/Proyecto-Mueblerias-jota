@@ -1,7 +1,10 @@
+import { useContext } from "react";
 import { Link } from "react-router-dom";
+import { CartContext } from "../context/CartContext";
 import { obtenerUrlImagen } from "../services/productos";
 
-function ProductCard({ product, onAddToCart }) {
+function ProductCard({ product }) {
+  const { addToCart } = useContext(CartContext);
   const productId = product._id || product.id;
 
   return (
@@ -55,7 +58,7 @@ function ProductCard({ product, onAddToCart }) {
           <button
             type="button"
             disabled={product.stock === 0}
-            onClick={() => onAddToCart?.(product)}
+            onClick={() => addToCart(product)}
             className="rounded-lg bg-[#A0522D] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#D4A437] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {product.stock > 0

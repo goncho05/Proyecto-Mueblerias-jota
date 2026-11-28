@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -16,7 +15,7 @@ import ContactForm from "./components/ContactForm";
 import AdminProductForm from "./components/AdminProductForm";
 
 // Vista de Catálogo de Productos
-function CatalogView({ onAddToCart }) {
+function CatalogView() {
   const navigate = useNavigate();
 
   return (
@@ -32,14 +31,13 @@ function CatalogView({ onAddToCart }) {
 
       <ProductList
         onSelectProduct={(id) => navigate(`/productos/${id}`)}
-        onAddToCart={onAddToCart}
       />
     </section>
   );
 }
 
 // Vista de Detalle de Producto
-function ProductDetailView({ onAddToCart }) {
+function ProductDetailView() {
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -48,7 +46,6 @@ function ProductDetailView({ onAddToCart }) {
       <ProductDetail
         productId={id}
         onClose={() => navigate("/productos")}
-        onAddToCart={onAddToCart}
       />
     </div>
   );
@@ -99,32 +96,12 @@ function NotFoundView() {
 
 // Contenedor principal con Layout persistente (Navbar y Footer) y contenido dinámico
 function AppContent() {
-  const [cart, setCart] = useState([]);
   const navigate = useNavigate();
-
-  const addToCart = (product) => {
-    const prodId = product._id || product.id;
-    setCart((prevCart) => {
-      const existingItem = prevCart.find((item) => (item._id || item.id) === prodId);
-
-      if (existingItem) {
-        return prevCart.map((item) =>
-          (item._id || item.id) === prodId
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-
-      return [...prevCart, { ...product, id: prodId, quantity: 1 }];
-    });
-  };
-
-  const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F5E6D3] font-cuerpo text-[#2D2D2D]">
       {/* Layout persistente: Navbar fuera de las Routes */}
-      <Navbar cartCount={cartCount} />
+      <Navbar />
 
       {/* Contenido dinámico según la ruta activa */}
       <main className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col px-5 py-10">
@@ -134,7 +111,6 @@ function AppContent() {
             element={
               <Home
                 onSelectProduct={(id) => navigate(`/productos/${id}`)}
-                onAddToCart={addToCart}
               />
             }
           />
@@ -143,17 +119,16 @@ function AppContent() {
             element={
               <Home
                 onSelectProduct={(id) => navigate(`/productos/${id}`)}
-                onAddToCart={addToCart}
               />
             }
           />
           <Route
             path="/productos"
-            element={<CatalogView onAddToCart={addToCart} />}
+            element={<CatalogView />}
           />
           <Route
             path="/productos/:id"
-            element={<ProductDetailView onAddToCart={addToCart} />}
+            element={<ProductDetailView />}
           />
           <Route
             path="/contacto"

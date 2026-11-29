@@ -125,7 +125,7 @@ function Navbar() {
           )}
 
           <Link
-            to="/productos"
+            to="/carrito"
             className="relative inline-flex items-center justify-center rounded-full p-2 text-[#A0522D] no-underline transition-colors duration-300 hover:text-[#D4A437]"
             aria-label={`Carrito de compras, ${cartCount} productos`}
           >

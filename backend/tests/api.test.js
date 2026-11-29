@@ -143,6 +143,21 @@ test('Pruebas de API - Hermanos Jota', async (t) => {
     assert.equal(r.status, 401)
   })
 
+  await t.test('Consultar perfil autenticado - 200', async () => {
+    const r = await solicitar('GET', '/auth/perfil', undefined, tokenCliente)
+
+    assert.equal(r.status, 200)
+    assert.equal(r.data.usuario.email, cliente.email)
+    assert.equal(r.data.usuario.nombre, cliente.nombre)
+    assert.equal('password' in r.data.usuario, false)
+  })
+
+  await t.test('Consultar perfil sin token - 401', async () => {
+    const r = await solicitar('GET', '/auth/perfil')
+
+    assert.equal(r.status, 401)
+  })
+
   // Crear administrador en la base de pruebas
 
   const admin = {
@@ -367,6 +382,20 @@ test('Pruebas de API - Hermanos Jota', async (t) => {
     assert.equal(r.status, 201)
     assert.equal(r.data.pedido.total, 40000)
     assert.equal(r.data.pedido.usuario, usuarioId)
+  })
+
+  await t.test('Consultar mis pedidos autenticado - 200', async () => {
+    const r = await solicitar('GET', '/pedidos', undefined, tokenCliente)
+
+    assert.equal(r.status, 200)
+    assert.ok(Array.isArray(r.data.pedidos))
+    assert.equal(r.data.pedidos.length, 2)
+  })
+
+  await t.test('Consultar mis pedidos sin token - 401', async () => {
+    const r = await solicitar('GET', '/pedidos')
+
+    assert.equal(r.status, 401)
   })
 
   // ELIMINACION Y MANEJO DE ERRORES

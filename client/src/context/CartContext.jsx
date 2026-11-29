@@ -1,4 +1,17 @@
-import { createContext, useCallback, useState } from "react";
+import { createContext, useCallback, useEffect, useState } from "react";
+
+const CART_STORAGE_KEY = "cartItems";
+
+function readStoredCart() {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 function resolveProductId(value) {
   if (value === null || value === undefined) {
@@ -37,10 +50,22 @@ export const CartContext = createContext({
 });
 
 /**
- * Proveedor global del estado y operaciones del carrito de compras.
+ * Proveedor global del estado y operaciones del carrito de compras con persistencia en localStorage.
  */
 export function CartProvider({ children }) {
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItems] = useState(() => readStoredCart());
+
+  useEffect(() => {
+    try {
+      if (cartItems.length === 0) {
+        localStorage.removeItem(CART_STORAGE_KEY);
+      } else {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+      }
+    } catch {
+      // Ignorar errores de almacenamiento (p. ej. modo privado restringido)
+    }
+  }, [cartItems]);
 
   const addToCart = useCallback((product, quantity = 1) => {
     const prodId = resolveProductId(product);

@@ -129,3 +129,27 @@ export async function iniciarSesion(req, res, next) {
     return next(error)
   }
 }
+
+export async function obtenerPerfil(req, res, next) {
+  try {
+    const usuario = await User.findById(req.user?.id).select('-password')
+
+    if (!usuario) {
+      return res.status(404).json({
+        mensaje: 'Usuario no encontrado',
+      })
+    }
+
+    return res.status(200).json({
+      usuario: {
+        id: usuario._id,
+        nombre: usuario.nombre,
+        email: usuario.email,
+        rol: usuario.rol,
+        createdAt: usuario.createdAt,
+      },
+    })
+  } catch (error) {
+    return next(error)
+  }
+}

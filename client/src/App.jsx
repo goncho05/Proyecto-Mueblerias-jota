@@ -8,7 +8,13 @@ import {
 } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Registro from "./pages/Registro";
+import Perfil from "./pages/Perfil";
+import MisPedidos from "./pages/MisPedidos";
+import Carrito from "./pages/Carrito";
 import ProductList from "./components/ProductList";
 import ProductDetail from "./components/ProductDetail";
 import ContactForm from "./components/ContactForm";
@@ -135,12 +141,48 @@ function AppContent() {
             element={<ContactView />}
           />
           <Route
+            path="/carrito"
+            element={<Carrito />}
+          />
+          <Route
+            path="/login"
+            element={<Login />}
+          />
+          <Route
+            path="/registro"
+            element={<Registro />}
+          />
+          <Route
+            path="/perfil"
+            element={
+              <ProtectedRoute>
+                <Perfil />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/mis-pedidos"
+            element={
+              <ProtectedRoute>
+                <MisPedidos />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/admin/crear-producto"
-            element={<AdminCreateProductView />}
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <AdminCreateProductView />
+              </ProtectedRoute>
+            }
           />
           <Route
             path="/admin/editar-producto/:id"
-            element={<AdminProductForm />}
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <AdminProductForm />
+              </ProtectedRoute>
+            }
           />
           <Route
             path="*"

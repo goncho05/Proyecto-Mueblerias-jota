@@ -4,11 +4,11 @@ import cors from "cors";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import connectDB from "./config/db.js";
-
 import registrarSolicitud from "./middlewares/logger.js";
 import { rutaNoEncontrada, manejadorErrores } from "./middlewares/errorHandler.js";
 import authRouter from "./routes/auth.routes.js";
 import productosRouter from "./routes/productos.routes.js";
+import pedidosRouter from "./routes/pedidos.routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -93,6 +93,7 @@ aplicacion.use(
 );
 aplicacion.use("/api/auth", authRouter);
 aplicacion.use("/api/productos", productosRouter);
+aplicacion.use("/api/pedidos", pedidosRouter);
 
 aplicacion.use(rutaNoEncontrada);
 aplicacion.use(manejadorErrores);

@@ -126,7 +126,7 @@ export async function actualizarProducto(req, res) {
     id,
     { $set: datos },
     {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     }
   )

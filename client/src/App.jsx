@@ -14,6 +14,7 @@ import Login from "./pages/Login";
 import Registro from "./pages/Registro";
 import Perfil from "./pages/Perfil";
 import MisPedidos from "./pages/MisPedidos";
+import Carrito from "./pages/Carrito";
 import ProductList from "./components/ProductList";
 import ProductDetail from "./components/ProductDetail";
 import ContactForm from "./components/ContactForm";
@@ -140,6 +141,10 @@ function AppContent() {
             element={<ContactView />}
           />
           <Route
+            path="/carrito"
+            element={<Carrito />}
+          />
+          <Route
             path="/login"
             element={<Login />}
           />
@@ -165,11 +170,19 @@ function AppContent() {
           />
           <Route
             path="/admin/crear-producto"
-            element={<AdminCreateProductView />}
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <AdminCreateProductView />
+              </ProtectedRoute>
+            }
           />
           <Route
             path="/admin/editar-producto/:id"
-            element={<AdminProductForm />}
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <AdminProductForm />
+              </ProtectedRoute>
+            }
           />
           <Route
             path="*"

@@ -2,10 +2,33 @@ import { useContext } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 
+function userHasAllowedRole(user, allowedRoles) {
+  if (!Array.isArray(allowedRoles) || allowedRoles.length === 0) {
+    return true;
+  }
+
+  const rawRoles = user?.roles ?? user?.rol ?? user?.role;
+  const normalizedAllowed = allowedRoles.map((role) => role.toLowerCase());
+
+  if (Array.isArray(rawRoles)) {
+    return rawRoles.some(
+      (role) =>
+        typeof role === "string" &&
+        normalizedAllowed.includes(role.toLowerCase())
+    );
+  }
+
+  if (typeof rawRoles === "string") {
+    return normalizedAllowed.includes(rawRoles.toLowerCase());
+  }
+
+  return false;
+}
+
 /**
- * Protege rutas que requieren sesión iniciada y redirige a /login si no hay usuario autenticado.
+ * Protege rutas que requieren sesión iniciada (y opcionalmente un rol específico).
  */
-function ProtectedRoute({ children }) {
+function ProtectedRoute({ children, allowedRoles }) {
   const { currentUser, isLoading } = useContext(AuthContext);
   const location = useLocation();
 
@@ -21,6 +44,10 @@ function ProtectedRoute({ children }) {
 
   if (!currentUser) {
     return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+
+  if (!userHasAllowedRole(currentUser, allowedRoles)) {
+    return <Navigate to="/" replace />;
   }
 
   return children || <Outlet />;

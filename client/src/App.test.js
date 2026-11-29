@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
@@ -35,7 +35,7 @@ function renderApp() {
 beforeEach(() => {
   localStorage.clear();
   window.history.pushState({}, "", "/");
-  global.fetch = jest.fn((url) => {
+  global.fetch = jest.fn((url, options) => {
     if (url.endsWith("/auth/perfil")) {
       return Promise.resolve({
         ok: true,
@@ -46,6 +46,21 @@ beforeEach(() => {
               nombre: "Cliente Prueba",
               email: "cliente@test.com",
               rol: "cliente",
+            },
+          }),
+      });
+    }
+
+    if (url.endsWith("/pedidos") && options?.method === "POST") {
+      return Promise.resolve({
+        ok: true,
+        json: () =>
+          Promise.resolve({
+            mensaje: "Pedido creado correctamente",
+            pedido: {
+              _id: "65f000000000000000000002",
+              estado: "pendiente",
+              total: 1250000,
             },
           }),
       });
@@ -101,7 +116,7 @@ test("renders products from the API and loads the selected product detail", asyn
   );
 });
 
-test("adds a product from the API to the cart", async () => {
+test("adds a product from the API to the cart and persists in localStorage", async () => {
   renderApp();
 
   fireEvent.click(
@@ -111,6 +126,7 @@ test("adds a product from the API to the cart", async () => {
   expect(
     screen.getByLabelText("Carrito de compras, 1 productos")
   ).toBeInTheDocument();
+  expect(JSON.parse(localStorage.getItem("cartItems"))).toHaveLength(1);
 });
 
 test("navigates across SPA routes via Navbar links", async () => {
@@ -147,7 +163,7 @@ test("navigates across SPA routes via Navbar links", async () => {
   expect(screen.getByRole("contentinfo")).toBeInTheDocument();
 });
 
-test("redirects unauthenticated user from /perfil and /mis-pedidos to /login", async () => {
+test("redirects unauthenticated user from /perfil, /mis-pedidos and /admin to /login", async () => {
   window.history.pushState({}, "", "/perfil");
   renderApp();
 
@@ -156,6 +172,13 @@ test("redirects unauthenticated user from /perfil and /mis-pedidos to /login", a
   ).toBeInTheDocument();
 
   window.history.pushState({}, "", "/mis-pedidos");
+  renderApp();
+
+  expect(
+    (await screen.findAllByRole("heading", { name: /iniciar sesión/i })).length
+  ).toBeGreaterThan(0);
+
+  window.history.pushState({}, "", "/admin/crear-producto");
   renderApp();
 
   expect(
@@ -205,6 +228,77 @@ test("renders protected /perfil and /mis-pedidos views when authenticated", asyn
     await screen.findByRole("heading", { name: /mis pedidos/i })
   ).toBeInTheDocument();
   expect(await screen.findByText(/aparador uspallata/i)).toBeInTheDocument();
+});
+
+test("redirects checkout to /login when unauthenticated", async () => {
+  localStorage.setItem(
+    "cartItems",
+    JSON.stringify([{ ...producto, id: "1", quantity: 1 }])
+  );
+  window.history.pushState({}, "", "/carrito");
+  renderApp();
+
+  fireEvent.click(
+    await screen.findByRole("button", { name: /finalizar compra/i })
+  );
+
+  expect(
+    await screen.findByRole("heading", { name: /iniciar sesión/i })
+  ).toBeInTheDocument();
+});
+
+test("sends order with Authorization Bearer token and clears cart on success", async () => {
+  const token = createFakeJwt({
+    id: "u1",
+    rol: "cliente",
+    exp: Math.floor(Date.now() / 1000) + 3600,
+  });
+  localStorage.setItem("authToken", token);
+  localStorage.setItem(
+    "authUser",
+    JSON.stringify({
+      id: "u1",
+      nombre: "Cliente Prueba",
+      email: "cliente@test.com",
+      rol: "cliente",
+    })
+  );
+  localStorage.setItem(
+    "cartItems",
+    JSON.stringify([{ ...producto, id: "1", quantity: 2 }])
+  );
+
+  window.history.pushState({}, "", "/carrito");
+  renderApp();
+
+  fireEvent.click(
+    await screen.findByRole("button", { name: /finalizar compra/i })
+  );
+
+  expect(
+    await screen.findByRole("heading", { name: /¡gracias por tu pedido!/i })
+  ).toBeInTheDocument();
+
+  expect(global.fetch).toHaveBeenCalledWith(
+    "http://localhost:5000/api/pedidos",
+    expect.objectContaining({
+      method: "POST",
+      headers: expect.objectContaining({
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      }),
+      body: JSON.stringify({
+        items: [{ producto: "1", cantidad: 2 }],
+      }),
+    })
+  );
+
+  await waitFor(() => {
+    expect(localStorage.getItem("cartItems")).toBeNull();
+  });
+  expect(
+    screen.getByLabelText("Carrito de compras, 0 productos")
+  ).toBeInTheDocument();
 });
 
 test("renders 404 view for unmatched routes", async () => {

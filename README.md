@@ -1,6 +1,6 @@
 # Mueblería Hermanos Jota — E-commerce
 
-Aplicación web de catálogo para la Mueblería Hermanos Jota. Incluye un frontend en React, una API REST en Node.js y Express, consulta de productos, vista de detalle y carrito de compras en memoria.
+Aplicación web e-commerce para la Mueblería Hermanos Jota. Incluye un frontend SPA en React con React Router, autenticación JWT, carrito persistente, checkout protegido y una API REST en Node.js, Express y MongoDB.
 
 ## Integrantes
 - Juan Diego Cumbeto
@@ -10,29 +10,40 @@ Aplicación web de catálogo para la Mueblería Hermanos Jota. Incluye un fronte
 - Valentina Rudelli
 
 ## Arquitectura
-- `/backend` — API REST con Node.js + Express + MongoDB
-- `/client` — Frontend con React (creado con `create-react-app`)
+- `/backend` — API REST con Node.js + Express + Mongoose (MongoDB) + JWT (`bcryptjs`, `jsonwebtoken`).
+- `/client` — Frontend SPA con React (`create-react-app`), React Router, Tailwind CSS y contextos globales (`AuthContext`, `CartContext`).
+- `/sprint1-2` — Entregable estático de los Sprints 1–2 y carpeta `Kit de imágenes/` servida por el backend en `/assets/productos`.
 
-El frontend ya no tiene los productos hardcodeados: los pide al backend con `fetch` a `GET /api/productos`. El backend expone los datos que antes vivían en `productos.js` del lado del cliente.
+### Rutas principales del Frontend
+- `/` e `/inicio` — Portada institucional y colección destacada.
+- `/productos` y `/productos/:id` — Catálogo completo y detalle de producto.
+- `/carrito` — Resumen del carrito y flujo de **Finalizar Compra** (requiere sesión iniciada y envía el pedido con `Authorization: Bearer <token>`).
+- `/registro` y `/login` — Alta de clientes e inicio de sesión.
+- `/perfil` y `/mis-pedidos` — Vistas protegidas con `<ProtectedRoute>`.
+- `/admin/crear-producto` y `/admin/editar-producto/:id` — Vistas protegidas para rol `admin`.
+- `/contacto` — Formulario de consulta.
 
-- **Backend:** `server.js` centraliza la configuración; las rutas están separadas en `routes/productos.routes.js` con `express.Router`, y cuenta con middlewares propios: `logger.js` (loguea método y URL de cada solicitud) y `errorHandler.js` (maneja 404 y errores de forma centralizada). La conexión a la base de datos y el puerto se configuran mediante variables de entorno desde el archivo `.env`.
-- **Frontend:** `App.js` es el único componente con estado global (la vista actual y el carrito). El resto de los componentes (`Navbar`, `ProductList`, `ProductCard`, `ProductDetail`, `ContactForm`, `Footer`) reciben lo que necesitan por props y no comparten estado entre sí directamente.
-
-## Decisiones tomadas
-- El carrito vive como estado en `App.js` (no en cada componente) porque el contador tiene que verse en el `Navbar` y el botón de agregar está en `ProductDetail` — dos componentes distintos necesitan la misma información.
-- La navegación entre catálogo/detalle/contacto se resuelve con renderizado condicional según un estado `vista`, sin librería de rutas, porque la consigna no pide React Router.
-- El backend corre en el puerto configurado en el `.env` (por defecto 5000 o 3001) y el cliente en el 3000 (el que usa `create-react-app` por defecto), por eso el backend necesita el middleware `cors`.
-- El archivo `.env` se encuentra ignorado en el `.gitignore` por seguridad para proteger credenciales y variables de entorno. Se incluye un archivo `.env.example` como plantilla base para la configuración local.
+### Endpoints principales del Backend
+- `GET /api/health` — Estado del servidor.
+- `POST /api/auth/registro`, `POST /api/auth/login`, `GET /api/auth/perfil` (protegido).
+- `GET /api/productos`, `GET /api/productos/:id`, y `POST` / `PUT` / `DELETE /api/productos` (protegidos para `admin`).
+- `POST /api/pedidos`, `GET /api/pedidos` y `GET /api/pedidos/mis-pedidos` (protegidos con JWT).
 
 ---
 
-## Variables de entorno (`.env.example`)
+## Variables de entorno
 
-Crea un archivo `.env` en la raíz de la carpeta `/backend` tomando como referencia el siguiente esquema:
-
+### Backend (`/backend/.env`, ver `/backend/.env.example`)
 ```env
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/muebleria_jota
+JWT_SECRET=tu_clave_secreta_larga_para_jwt
+FRONTEND_URL=https://proyecto-mueblerias-jota.vercel.app
+```
+
+### Frontend (`/client/.env`, ver `/client/.env.example`)
+```env
+REACT_APP_API_URL=http://localhost:5000/api
 ```
 
 ---
@@ -40,34 +51,27 @@ MONGO_URI=mongodb://127.0.0.1:27017/muebleria_jota
 ## Instalación y Ejecución
 
 ### Backend
-1. Ingresar a la carpeta del servidor:
-   ```bash
-   cd backend
-   ```
-2. Instalar las dependencias:
-   ```bash
-   npm install
-   ```
-3. Configurar las variables de entorno:
-   - Crear un archivo `.env` basado en `.env.example` y definir las variables `PORT` y `MONGO_URI`.
-4. Iniciar el servidor backend:
-   ```bash
-   node server.js
-   ```
+```bash
+cd backend
+npm install
+npm run seed   # Opcional: poblar productos iniciales en MongoDB
+npm start
+```
 
 ### Frontend (Client)
-1. Ingresar a la carpeta del cliente:
-   ```bash
-   cd client
-   ```
-2. Instalar las dependencias:
-   ```bash
-   npm install
-   ```
-3. Iniciar la aplicación en modo desarrollo:
-   ```bash
-   npm start
-   ```
-## Entregables:
+```bash
+cd client
+npm install
+npm start
+```
+
+---
+
+## Despliegue
+- **Base de datos:** MongoDB Atlas (`MONGO_URI`).
+- **Backend (Render):** Root directory `backend`, Start command `npm start`, variables `MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`, `FRONTEND_URL`.
+- **Frontend (Vercel / Netlify):** Root directory `client`, Build command `npm run build`, Output `build`, variable `REACT_APP_API_URL`. Incluye `client/vercel.json` y `client/public/_redirects` para soporte de rutas SPA.
+
+## Entregables
 - Frontend desplegado: https://proyecto-mueblerias-jota.vercel.app
 - Backend desplegado: https://proyecto-mueblerias-jota-oeax.onrender.com

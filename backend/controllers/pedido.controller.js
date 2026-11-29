@@ -102,3 +102,23 @@ export async function crearPedido(req, res, next) {
     return next(error)
   }
 }
+
+export async function obtenerMisPedidos(req, res, next) {
+  try {
+    const usuario = req.user?.id
+
+    if (!usuario || !isObjectIdOrHexString(usuario)) {
+      return res.status(401).json({
+        mensaje: 'Usuario no autenticado',
+      })
+    }
+
+    const pedidos = await Pedido.find({ usuario }).sort({ createdAt: -1 })
+
+    return res.status(200).json({
+      pedidos,
+    })
+  } catch (error) {
+    return next(error)
+  }
+}

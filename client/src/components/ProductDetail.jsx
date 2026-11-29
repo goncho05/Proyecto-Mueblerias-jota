@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 import { CartContext } from "../context/CartContext";
 import {
   obtenerProducto,
@@ -8,11 +9,16 @@ import {
 } from "../services/productos";
 
 function ProductDetail({ productId, onClose }) {
+  const { currentUser } = useContext(AuthContext);
   const { addToCart } = useContext(CartContext);
   const [product, setProduct] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
+
+  const isAdmin =
+    typeof currentUser?.rol === "string" &&
+    currentUser.rol.toLowerCase() === "admin";
 
   useEffect(() => {
     const controller = new AbortController();
@@ -67,7 +73,7 @@ function ProductDetail({ productId, onClose }) {
           Volver al catálogo
         </button>
 
-        {product && (
+        {product && isAdmin && (
           <div className="flex flex-wrap items-center gap-2">
             <Link
               to={`/admin/editar-producto/${productId}`}

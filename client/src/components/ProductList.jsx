@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import ProductCard from "./ProductCard";
 import { obtenerProductos } from "../services/productos";
 
-function ProductList({ onSelectProduct, onAddToCart }) {
+function ProductList() {
   const [products, setProducts] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -64,8 +64,6 @@ function ProductList({ onSelectProduct, onAddToCart }) {
         <ProductCard
           key={product._id || product.id}
           product={product}
-          onSelect={onSelectProduct}
-          onAddToCart={onAddToCart}
         />
       ))}
     </div>

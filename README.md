@@ -26,7 +26,8 @@ Aplicación web e-commerce para la Mueblería Hermanos Jota. Incluye un frontend
 ### Endpoints principales del Backend
 - `GET /api/health` — Estado del servidor.
 - `POST /api/auth/registro`, `POST /api/auth/login`, `GET /api/auth/perfil` (protegido).
-- `GET /api/productos`, `GET /api/productos/:id`, y `POST` / `PUT` / `DELETE /api/productos` (protegidos para `admin`).
+- `GET /api/productos` y `GET /api/productos/:id` — consultas públicas del catálogo.
+- `POST /api/productos`, `PUT /api/productos/:id` y `DELETE /api/productos/:id` (protegidos para `admin`).
 - `POST /api/pedidos`, `GET /api/pedidos` y `GET /api/pedidos/mis-pedidos` (protegidos con JWT).
 
 ---
@@ -38,13 +39,19 @@ Aplicación web e-commerce para la Mueblería Hermanos Jota. Incluye un frontend
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/muebleria_jota
 JWT_SECRET=tu_clave_secreta_larga_para_jwt
-FRONTEND_URL=https://proyecto-mueblerias-jota.vercel.app
+FRONTEND_URL=https://proyecto-mueblerias-jota-snowy.vercel.app
 ```
 
 ### Frontend (`/client/.env`, ver `/client/.env.example`)
 ```env
 REACT_APP_API_URL=http://localhost:5000/api
+# En producción:
+# REACT_APP_API_URL=https://proyecto-mueblerias-jota-oeax.onrender.com/api
 ```
+
+Los archivos `.env` son solo para desarrollo local y no se suben a GitHub. En producción, configurá las variables desde los paneles de Render y Vercel. `FRONTEND_URL` debe ser el dominio de Vercel; `REACT_APP_API_URL` debe incluir `/api`. Al cambiar esta última variable, volvé a desplegar el frontend en Vercel.
+
+Reemplazá el valor de ejemplo de `JWT_SECRET` por una clave aleatoria. Podés generarla con `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` y configurarla en Render. No publiques ni compartas esa clave.
 
 ---
 
@@ -58,6 +65,8 @@ npm run seed   # Opcional: poblar productos iniciales en MongoDB
 npm start
 ```
 
+**Importante:** `npm run seed` elimina primero todos los productos de la base configurada en `MONGO_URI` y luego inserta el catálogo inicial. Ejecutalo solo cuando quieras reemplazar el catálogo, y verificá la URI antes de usarlo con una base de producción.
+
 ### Frontend (Client)
 ```bash
 cd client
@@ -70,8 +79,8 @@ npm start
 ## Despliegue
 - **Base de datos:** MongoDB Atlas (`MONGO_URI`).
 - **Backend (Render):** Root directory `backend`, Start command `npm start`, variables `MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`, `FRONTEND_URL`.
-- **Frontend (Vercel / Netlify):** Root directory `client`, Build command `npm run build`, Output `build`, variable `REACT_APP_API_URL`. Incluye `client/vercel.json` y `client/public/_redirects` para soporte de rutas SPA.
+- **Frontend (Vercel / Netlify):** Root directory `client`, Build command `npm run build`, Output `build`, variable `REACT_APP_API_URL=https://proyecto-mueblerias-jota-oeax.onrender.com/api`. Incluye `client/vercel.json` y `client/public/_redirects` para soporte de rutas SPA.
 
 ## Entregables
-- Frontend desplegado: https://proyecto-mueblerias-jota.vercel.app
+- Frontend desplegado: https://proyecto-mueblerias-jota-snowy.vercel.app/
 - Backend desplegado: https://proyecto-mueblerias-jota-oeax.onrender.com

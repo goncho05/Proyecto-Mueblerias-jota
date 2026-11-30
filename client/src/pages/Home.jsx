@@ -1,17 +1,7 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import ProductList from "../components/ProductList";
 
-function Home({ onSelectProduct, onAddToCart }) {
-  const navigate = useNavigate();
-
-  const handleProductSelect = (id) => {
-    if (onSelectProduct) {
-      onSelectProduct(id);
-    } else {
-      navigate(`/productos/${id}`);
-    }
-  };
-
+function Home() {
   return (
     <div className="flex flex-col gap-12">
       {/* Hero Section Institucional */}
@@ -123,10 +113,7 @@ function Home({ onSelectProduct, onAddToCart }) {
           </Link>
         </div>
 
-        <ProductList
-          onSelectProduct={handleProductSelect}
-          onAddToCart={onAddToCart}
-        />
+        <ProductList />
 
         <div className="mt-8 flex justify-center">
           <Link

@@ -1,29 +1,6 @@
 import { useContext } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { AuthContext } from "../context/AuthContext";
-
-function userHasAllowedRole(user, allowedRoles) {
-  if (!Array.isArray(allowedRoles) || allowedRoles.length === 0) {
-    return true;
-  }
-
-  const rawRoles = user?.roles ?? user?.rol ?? user?.role;
-  const normalizedAllowed = allowedRoles.map((role) => role.toLowerCase());
-
-  if (Array.isArray(rawRoles)) {
-    return rawRoles.some(
-      (role) =>
-        typeof role === "string" &&
-        normalizedAllowed.includes(role.toLowerCase())
-    );
-  }
-
-  if (typeof rawRoles === "string") {
-    return normalizedAllowed.includes(rawRoles.toLowerCase());
-  }
-
-  return false;
-}
+import { AuthContext, userHasRole } from "../context/AuthContext";
 
 /**
  * Protege rutas que requieren sesión iniciada (y opcionalmente un rol específico).
@@ -46,7 +23,7 @@ function ProtectedRoute({ children, allowedRoles }) {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  if (!userHasAllowedRole(currentUser, allowedRoles)) {
+  if (!userHasRole(currentUser, allowedRoles)) {
     return <Navigate to="/" replace />;
   }
 

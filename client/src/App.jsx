@@ -22,8 +22,6 @@ import AdminProductForm from "./components/AdminProductForm";
 
 // Vista de Catálogo de Productos
 function CatalogView() {
-  const navigate = useNavigate();
-
   return (
     <section className="w-full rounded-xl bg-white p-6 shadow-[0_8px_24px_rgba(45,45,45,0.08)]">
       <div className="mb-6 border-b border-[#A0522D]/15 pb-4">
@@ -35,9 +33,7 @@ function CatalogView() {
         </p>
       </div>
 
-      <ProductList
-        onSelectProduct={(id) => navigate(`/productos/${id}`)}
-      />
+      <ProductList />
     </section>
   );
 }
@@ -102,8 +98,6 @@ function NotFoundView() {
 
 // Contenedor principal con Layout persistente (Navbar y Footer) y contenido dinámico
 function AppContent() {
-  const navigate = useNavigate();
-
   return (
     <div className="flex min-h-screen flex-col bg-[#F5E6D3] font-cuerpo text-[#2D2D2D]">
       {/* Layout persistente: Navbar fuera de las Routes */}
@@ -114,19 +108,11 @@ function AppContent() {
         <Routes>
           <Route
             path="/"
-            element={
-              <Home
-                onSelectProduct={(id) => navigate(`/productos/${id}`)}
-              />
-            }
+            element={<Home />}
           />
           <Route
             path="/inicio"
-            element={
-              <Home
-                onSelectProduct={(id) => navigate(`/productos/${id}`)}
-              />
-            }
+            element={<Home />}
           />
           <Route
             path="/productos"

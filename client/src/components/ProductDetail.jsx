@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AuthContext } from "../context/AuthContext";
+import { AuthContext, userHasRole } from "../context/AuthContext";
 import { CartContext } from "../context/CartContext";
 import {
   obtenerProducto,
@@ -9,16 +9,14 @@ import {
 } from "../services/productos";
 
 function ProductDetail({ productId, onClose }) {
-  const { currentUser } = useContext(AuthContext);
+  const { currentUser, token, logout } = useContext(AuthContext);
   const { addToCart } = useContext(CartContext);
   const [product, setProduct] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
 
-  const isAdmin =
-    typeof currentUser?.rol === "string" &&
-    currentUser.rol.toLowerCase() === "admin";
+  const isAdmin = userHasRole(currentUser, ["admin"]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -50,10 +48,14 @@ function ProductDetail({ productId, onClose }) {
 
     try {
       setDeleting(true);
-      await eliminarProducto(productId);
+      await eliminarProducto(productId, token);
       alert("Producto eliminado exitosamente.");
       onClose();
     } catch (err) {
+      if (err.status === 401) {
+        logout();
+        return;
+      }
       alert(err.message || "Error al eliminar el producto.");
       setDeleting(false);
     }

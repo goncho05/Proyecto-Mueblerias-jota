@@ -47,6 +47,29 @@ function readStoredSession() {
   }
 }
 
+export function userHasRole(user, allowedRoles) {
+  if (!Array.isArray(allowedRoles) || allowedRoles.length === 0) {
+    return true;
+  }
+
+  const rawRoles = user?.roles ?? user?.rol ?? user?.role;
+  const normalizedAllowed = allowedRoles.map((role) => role.toLowerCase());
+
+  if (Array.isArray(rawRoles)) {
+    return rawRoles.some(
+      (role) =>
+        typeof role === "string" &&
+        normalizedAllowed.includes(role.toLowerCase())
+    );
+  }
+
+  if (typeof rawRoles === "string") {
+    return normalizedAllowed.includes(rawRoles.toLowerCase());
+  }
+
+  return false;
+}
+
 export const AuthContext = createContext({
   currentUser: null,
   token: null,

@@ -1,26 +1,8 @@
 import { useContext } from "react";
 import { Link, NavLink } from "react-router-dom";
 import logo from "../assets/logo.svg";
-import { AuthContext } from "../context/AuthContext";
+import { AuthContext, userHasRole } from "../context/AuthContext";
 import { CartContext } from "../context/CartContext";
-
-function hasAdminRole(user) {
-  if (!user) return false;
-
-  const rawRoles = user.roles ?? user.rol ?? user.role;
-
-  if (Array.isArray(rawRoles)) {
-    return rawRoles.some(
-      (role) => typeof role === "string" && role.toLowerCase() === "admin"
-    );
-  }
-
-  if (typeof rawRoles === "string") {
-    return rawRoles.toLowerCase() === "admin";
-  }
-
-  return false;
-}
 
 function getUserLabel(user) {
   return (
@@ -47,7 +29,7 @@ function Navbar() {
     (sum, item) => sum + (item.quantity || 1),
     0
   );
-  const isAdmin = hasAdminRole(currentUser);
+  const isAdmin = userHasRole(currentUser, ["admin"]);
 
   const links = [
     { to: "/", label: "Inicio" },

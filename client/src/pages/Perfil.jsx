@@ -1,6 +1,6 @@
 import { useContext, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AuthContext } from "../context/AuthContext";
+import { AuthContext, userHasRole } from "../context/AuthContext";
 
 function formatDate(dateString) {
   if (!dateString) return null;
@@ -19,14 +19,14 @@ function Perfil() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (currentUser?.email) {
+    if (currentUser?.email || isLoading) {
       return;
     }
 
     const controller = new AbortController();
     refreshUser({ signal: controller.signal });
     return () => controller.abort();
-  }, [currentUser?.email, refreshUser]);
+  }, [currentUser?.email, isLoading, refreshUser]);
 
   const handleLogout = () => {
     logout();
@@ -34,9 +34,7 @@ function Perfil() {
   };
 
   const fechaAlta = formatDate(currentUser?.createdAt);
-  const esAdmin =
-    typeof currentUser?.rol === "string" &&
-    currentUser.rol.toLowerCase() === "admin";
+  const esAdmin = userHasRole(currentUser, ["admin"]);
 
   return (
     <section className="mx-auto w-full max-w-2xl rounded-xl bg-white p-6 shadow-[0_8px_24px_rgba(45,45,45,0.08)] md:p-8">

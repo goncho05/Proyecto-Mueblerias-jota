@@ -18,6 +18,8 @@ function crearToken(usuario, secret) {
   return jwt.sign(
     {
       id: usuario._id.toString(),
+      nombre: usuario.nombre,
+      email: usuario.email,
       rol: usuario.rol,
     },
     secret,

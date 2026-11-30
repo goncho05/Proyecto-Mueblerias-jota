@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 import {
   crearProducto,
   actualizarProducto,
@@ -7,6 +8,7 @@ import {
 } from "../services/productos";
 
 function AdminProductForm() {
+  const { token, logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const { id } = useParams();
   const esEdicion = Boolean(id);
@@ -43,6 +45,17 @@ function AdminProductForm() {
         .finally(() => {
           setLoadingData(false);
         });
+    } else {
+      setError("");
+      setLoadingData(false);
+      setFormData({
+        nombre: "",
+        precio: "",
+        stock: "0",
+        categoria: "Asientos",
+        imagenUrl: "",
+        descripcion: "",
+      });
     }
   }, [id]);
 
@@ -88,15 +101,19 @@ function AdminProductForm() {
 
     try {
       if (esEdicion) {
-        await actualizarProducto(id, datosProducto);
+        await actualizarProducto(id, datosProducto, token);
         alert("¡Producto actualizado con éxito!");
         navigate(`/productos/${id}`);
       } else {
-        await crearProducto(datosProducto);
+        await crearProducto(datosProducto, token);
         alert("¡Producto creado con éxito!");
         navigate("/productos");
       }
     } catch (err) {
+      if (err.status === 401) {
+        logout();
+        return;
+      }
       setError(err.message || "Error al guardar el producto en el servidor.");
     } finally {
       setLoading(false);
